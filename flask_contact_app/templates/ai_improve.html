@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Improver - {{ application.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/resume_analysis.css') }}">
+    <style>
+        /* AI Improver Specific Styles */
+        .ai-hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 12px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+        
+        .ai-hero h1 {
+            font-size: 36px;
+            margin-bottom: 15px;
+        }
+        
+        .ai-hero p {
+            font-size: 18px;
+            opacity: 0.95;
+        }
+        
+        .score-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 15px;
+        }
+        
+        .score-good { background: #10b981; }
+        .score-average { background: #f59e0b; }
+        .score-poor { background: #ef4444; }
+        
+        .improvement-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+        
+        .improvement-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+            transition: transform 0.3s;
+        }
+        
+        .improvement-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .improvement-card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .bullet-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            border-left: 4px solid #dc3545;
+        }
+        
+        .bullet-item.good {
+            border-left-color: #28a745;
+        }
+        
+        .bullet-original {
+            color: #495057;
+            margin-bottom: 10px;
+            font-style: italic;
+        }
+        
+        .improvement-tag {
+            display: inline-block;
+            padding: 5px 12px;
+            background: #fff3cd;
+            color: #856404;
+            border-radius: 15px;
+            font-size: 12px;
+            margin: 5px 5px 0 0;
+        }
+        
+        .improvement-tag.high {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .suggestion-box {
+            background: #e7f3ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+            border-left: 4px solid #0056b3;
+        }
+        
+        .suggestion-box strong {
+            color: #0056b3;
+        }
+        
+        .quick-win {
+            background: #d4edda;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border-left: 4px solid #28a745;
+        }
+        
+        .quick-win-title {
+            font-weight: 600;
+            color: #155724;
+            margin-bottom: 8px;
+        }
+        
+        .quick-win-fix {
+            color: #155724;
+            font-size: 14px;
+        }
+        
+        .skill-suggestion {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 8px 16px;
+            margin: 5px;
+            border-radius: 20px;
+            font-size: 14px;
+            box-shadow: 0 4px 8px rgba(102, 126, 234, 0.3);
+        }
+        
+        .skill-suggestion.high-priority {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+        
+        .formatting-list {
+            list-style: none;
+            padding: 0;
+        }
+        
+        .formatting-list li {
+            padding: 10px 15px;
+            background: #f8f9fa;
+            margin-bottom: 8px;
+            border-radius: 6px;
+            border-left: 3px solid #667eea;
+        }
+        
+        .formatting-list li:before {
+            content: "✓ ";
+            color: #28a745;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+        
+        .summary-option {
+            background: white;
+            border: 2px solid #e9ecef;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .summary-option:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .summary-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+        
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .copy-btn:hover {
+            background: #5568d3;
+        }
+        
+        .action-toolbar {
+            position: sticky;
+            bottom: 20px;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- AI Hero Section -->
+        <div class="ai-hero">
+            <h1>🤖 AI Resume Improver</h1>
+            <p>Smart suggestions to boost your resume score</p>
+            <div>
+                <span class="score-badge {% if recommendations.overall_score >= 70 %}score-good{% elif recommendations.overall_score >= 50 %}score-average{% else %}score-poor{% endif %}">
+                    Content Score: {{ recommendations.overall_score }}/100
+                </span>
+            </div>
+        </div>
+
+        <!-- Quick Wins Section -->
+        {% if recommendations.quick_wins %}
+        <div class="stats-container">
+            <h3>⚡ Quick Wins - Fix These First!</h3>
+            <p style="text-align: center; color: #6c757d; margin-bottom: 20px;">
+                These changes will have the biggest impact
+            </p>
+            {% for win in recommendations.quick_wins %}
+            <div class="quick-win">
+                <div class="quick-win-title">📝 {{ win.original[:80] }}...</div>
+                <div class="quick-win-fix">
+                    <strong>💡 Fix:</strong> {{ win.fix }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="improvement-grid">
+            <!-- Bullet Points Analysis -->
+            <div class="improvement-card">
+                <h3>📊 Bullet Point Analysis</h3>
+                {% for bullet in recommendations.bullet_points[:5] %}
+                <div class="bullet-item {% if bullet.score >= 70 %}good{% endif %}">
+                    <div class="bullet-original">"{{ bullet.original[:100] }}..."</div>
+                    <div><strong>Score:</strong> {{ bullet.score }}/100</div>
+                    {% for imp in bullet.improvements %}
+                        <span class="improvement-tag {% if imp.type in ['missing_metric', 'weak_verb'] %}high{% endif %}">
+                            {{ imp.type.replace('_', ' ').title() }}
+                        </span>
+                    {% endfor %}
+                    {% if bullet.improvements %}
+                    <div class="suggestion-box">
+                        <strong>Suggestion:</strong> {{ bullet.improvements[0].suggestion }}
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Professional Summary -->
+            <div class="improvement-card">
+                <h3>✨ AI-Generated Professional Summaries</h3>
+                <p style="color: #6c757d; font-size: 14px; margin-bottom: 15px;">
+                    Choose one to use in your resume:
+                </p>
+                {% for summary in recommendations.professional_summary.suggestions %}
+                <div class="summary-option" onclick="selectSummary(this)">
+                    <p>{{ summary }}</p>
+                    <button class="copy-btn" onclick="copyText(this, event)">📋 Copy</button>
+                </div>
+                {% endfor %}
+                
+                <div style="margin-top: 20px; padding: 15px; background: #fff3cd; border-radius: 8px;">
+                    <strong>💡 Tips:</strong>
+                    <ul style="margin-top: 10px; padding-left: 20px;">
+                        {% for tip in recommendations.professional_summary.tips %}
+                        <li style="margin-bottom: 5px;">{{ tip }}</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Missing Skills -->
+            <div class="improvement-card">
+                <h3>🎯 Suggested Skills to Add</h3>
+                <p style="color: #6c757d; font-size: 14px; margin-bottom: 15px;">
+                    Consider adding these in-demand skills:
+                </p>
+                {% for skill in recommendations.missing_skills[:15] %}
+                    <span class="skill-suggestion {% if skill.priority == 'high' %}high-priority{% endif %}">
+                        {{ skill.skill }}
+                    </span>
+                {% endfor %}
+                <div style="margin-top: 15px; padding: 12px; background: #e7f3ff; border-radius: 6px; font-size: 14px;">
+                    <strong>Note:</strong> Only add skills you actually possess. Be prepared to discuss them in interviews.
+                </div>
+            </div>
+
+            <!-- Formatting Tips -->
+            <div class="improvement-card">
+                <h3>📝 Formatting Best Practices</h3>
+                <ul class="formatting-list">
+                    {% for tip in recommendations.formatting_tips %}
+                    <li>{{ tip }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+        </div>
+
+        <!-- Action Toolbar -->
+        <div class="action-toolbar">
+            <a href="{{ url_for('resume_key', app_id=application.id) }}" class="btn btn-secondary">
+                ← Back to Analysis
+            </a>
+            <a href="{{ application.resume_url }}" target="_blank" class="btn btn-primary">
+                📄 View Original Resume
+            </a>
+            <button onclick="downloadReport()" class="btn btn-success">
+                💾 Download Improvement Report
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function selectSummary(element) {
+            // Remove previous selection
+            document.querySelectorAll('.summary-option').forEach(el => {
+                el.classList.remove('selected');
+            });
+            // Add selection to clicked element
+            element.classList.add('selected');
+        }
+
+        function copyText(button, event) {
+            event.stopPropagation();
+            const text = button.parentElement.querySelector('p').textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                button.textContent = '✓ Copied!';
+                setTimeout(() => {
+                    button.textContent = '📋 Copy';
+                }, 2000);
+            });
+        }
+
+        function downloadReport() {
+            alert('📥 Improvement report download feature coming soon!');
+            // You can implement PDF generation here
+        }
+    </script>
+</body>
+</html>

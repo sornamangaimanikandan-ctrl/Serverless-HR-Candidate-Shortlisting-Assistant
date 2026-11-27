@@ -1,0 +1,7 @@
+curl 'https://api.twilio.com/2010-04-01/Accounts/AC948ba3ec084947b51a0eb310893e1cf8/Messages.json' -X POST \
+--data-urlencode 'To=+916379329182' \
+--data-urlencode 'MessagingServiceSid=MG7f2985c6868483d2211f2766ef21b6c2' \
+--data-urlencode 'Body=Ahoy 👋' \
+-u AC948ba3ec084947b51a0eb310893e1cf8:[AuthToken]
+
+

@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Analysis - {{ application.name }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/resume_analysis.css') }}">
+</head>
+<body>
+    <div class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <!-- Header -->
+        <div class="header">
+            <h1>📄 Resume Analysis Dashboard</h1>
+            <div class="applicant-info">
+                <div class="info-item">
+                    <strong>👤 APPLICANT NAME</strong>
+                    <span>{{ application.name }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>📧 EMAIL ADDRESS</strong>
+                    <span>{{ application.email }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>📱 PHONE NUMBER</strong>
+                    <span>{{ application.phone }}</span>
+                </div>
+                <div class="info-item">
+                    <strong>📅 SUBMISSION DATE</strong>
+                    <span>{{ application.submitted_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ATS Score Section -->
+        {% if ats_score %}
+        <div class="stats-container">
+            <h3>🤖 AI (Applicant Tracking System) Score</h3>
+            
+            <div class="ats-header">
+                <div class="ats-circle" style="border-color: {{ ats_score.color }}">
+                    <div class="ats-number" style="color: {{ ats_score.color }}">{{ ats_score.total_score }}</div>
+                    <div class="ats-max">/100</div>
+                </div>
+                <div class="ats-status">
+                    <div class="ats-grade" style="color: {{ ats_score.color }}">{{ ats_score.grade }}</div>
+                    <div class="ats-message">{{ ats_score.message }}</div>
+                    <div class="ats-friendly">
+                        {% if ats_score.is_ats_friendly %}
+                            <span class="badge badge-success">✓ ATS Friendly</span>
+                        {% else %}
+                            <span class="badge badge-warning">⚠ Needs Optimization</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- ATS Breakdown -->
+            <div class="ats-breakdown">
+                <h4>📊 Detailed Breakdown:</h4>
+                <div class="breakdown-grid">
+                    <div class="breakdown-card">
+                        <span class="breakdown-label">Contact Info</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" style="width: {{ (ats_score.breakdown.contact_info / 20) * 100 }}%; background: {{ ats_score.color }}"></div>
+                        </div>
+                        <span class="breakdown-score">{{ ats_score.breakdown.contact_info }}/20</span>
+                    </div>
+                    <div class="breakdown-card">
+                        <span class="breakdown-label">Section Headers</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" style="width: {{ (ats_score.breakdown.section_headers / 15) * 100 }}%; background: {{ ats_score.color }}"></div>
+                        </div>
+                        <span class="breakdown-score">{{ ats_score.breakdown.section_headers }}/15</span>
+                    </div>
+                    <div class="breakdown-card">
+                        <span class="breakdown-label">Keywords</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" style="width: {{ (ats_score.breakdown.keywords / 20) * 100 }}%; background: {{ ats_score.color }}"></div>
+                        </div>
+                        <span class="breakdown-score">{{ ats_score.breakdown.keywords }}/20</span>
+                    </div>
+                    <div class="breakdown-card">
+                        <span class="breakdown-label">Skills Listed</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" style="width: {{ (ats_score.breakdown.skills / 20) * 100 }}%; background: {{ ats_score.color }}"></div>
+                        </div>
+                        <span class="breakdown-score">{{ ats_score.breakdown.skills }}/20</span>
+                    </div>
+                    <div class="breakdown-card">
+                        <span class="breakdown-label">Education</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" style="width: {{ (ats_score.breakdown.education / 10) * 100 }}%; background: {{ ats_score.color }}"></div>
+                        </div>
+                        <span class="breakdown-score">{{ ats_score.breakdown.education }}/10</span>
+                    </div>
+                    <div class="breakdown-card">
+                        <span class="breakdown-label">Quantifiable Results</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" style="width: {{ (ats_score.breakdown.quantifiable / 15) * 100 }}%; background: {{ ats_score.color }}"></div>
+                        </div>
+                        <span class="breakdown-score">{{ ats_score.breakdown.quantifiable }}/15</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Passed Checks -->
+            {% if ats_score.passed_checks %}
+            <div class="checks-section">
+                <h4>✅ Passed Checks:</h4>
+                <ul class="checks-list passed">
+                    {% for check in ats_score.passed_checks %}
+                        <li>{{ check }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Failed Checks -->
+            {% if ats_score.failed_checks %}
+            <div class="checks-section">
+                <h4>❌ Failed Checks:</h4>
+                <ul class="checks-list failed">
+                    {% for check in ats_score.failed_checks %}
+                        <li>{{ check }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <!-- Recommendations -->
+            <div class="recommendations-section">
+                <h4>💡 Recommendations for Improvement:</h4>
+                <ul class="recommendations-list">
+                    {% for rec in ats_score.recommendations %}
+                        <li>{{ rec }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="ats-info">
+                <p><strong>Resume Stats:</strong> {{ ats_score.word_count }} words</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if analysis %}
+            <!-- Statistics Overview -->
+            <div class="stats-container">
+                <h3>📊 Analysis Overview</h3>
+                <div class="stats">
+                    <div class="stat-box">
+                        <div class="number">{{ analysis.stats.total_skills }}</div>
+                        <div class="label">Total Skills Found</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">{{ analysis.stats.total_languages }}</div>
+                        <div class="label">Programming Languages</div>
+                    </div>
+                    <div class="stat-box">
+                        <div class="number">{{ analysis.stats.total_keywords }}</div>
+                        <div class="label">Action Keywords</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analysis Grid -->
+            <div class="analysis-grid">
+                <!-- Technical Skills -->
+                <div class="analysis-card">
+                    <h3>💻 Technical Skills</h3>
+                    {% if analysis.skills.technical %}
+                        {% for skill in analysis.skills.technical %}
+                            <span class="skill-tag">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">No technical skills detected</div>
+                    {% endif %}
+                </div>
+
+                <!-- Soft Skills -->
+                <div class="analysis-card">
+                    <h3>🤝 Soft Skills</h3>
+                    {% if analysis.skills.soft %}
+                        {% for skill in analysis.skills.soft %}
+                            <span class="skill-tag soft">{{ skill }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">No soft skills detected</div>
+                    {% endif %}
+                </div>
+
+                <!-- Programming Languages -->
+                <div class="analysis-card">
+                    <h3>⚙️ Programming Languages</h3>
+                    {% if analysis.programming_languages %}
+                        {% for lang in analysis.programming_languages %}
+                            <span class="language-tag">{{ lang }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">No languages detected</div>
+                    {% endif %}
+                </div>
+
+                <!-- Education -->
+                <div class="analysis-card">
+                    <h3>🎓 Education Details</h3>
+                    <ul class="education-list">
+                        {% if analysis.education.degrees %}
+                            <li><strong>Degrees:</strong> {{ analysis.education.degrees|join(', ')|title }}</li>
+                        {% endif %}
+                        {% if analysis.education.fields %}
+                            <li><strong>Fields of Study:</strong> {{ analysis.education.fields|join(', ')|title }}</li>
+                        {% endif %}
+                        {% if analysis.education.years %}
+                            <li><strong>Years:</strong> {{ analysis.education.years|join(', ') }}</li>
+                        {% endif %}
+                        {% if not analysis.education.degrees and not analysis.education.fields %}
+                            <li class="empty-state">No education details detected</li>
+                        {% endif %}
+                    </ul>
+                </div>
+
+                <!-- Keywords -->
+                <div class="analysis-card">
+                    <h3>🔑 Action Keywords</h3>
+                    {% if analysis.keywords %}
+                        {% for keyword in analysis.keywords %}
+                            <span class="keyword-tag">{{ keyword }}</span>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">No keywords detected</div>
+                    {% endif %}
+                </div>
+
+                <!-- Experience Years -->
+                {% if analysis.experience_years %}
+                <div class="analysis-card">
+                    <h3>💼 Experience</h3>
+                    {% for exp in analysis.experience_years %}
+                        <span class="experience-tag">{{ exp }}+ Years Experience</span>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                <!-- Contact Info -->
+                {% if analysis.contact.emails or analysis.contact.phones %}
+                <div class="analysis-card">
+                    <h3>📞 Extracted Contact Info</h3>
+                    <ul class="education-list">
+                        {% if analysis.contact.emails %}
+                            <li><strong>Email(s):</strong> {{ analysis.contact.emails|join(', ') }}</li>
+                        {% endif %}
+                        {% if analysis.contact.phones %}
+                            <li><strong>Phone(s):</strong> {{ analysis.contact.phones|join(', ') }}</li>
+                        {% endif %}
+                    </ul>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Resume Preview -->
+            {% if resume_text %}
+            <div class="resume-preview">
+                <h3>📝 Resume Text Preview (First 1000 characters)</h3>
+                <pre>{{ resume_text }}</pre>
+            </div>
+            {% endif %}
+
+        {% else %}
+            <div class="alert alert-warning">
+                ⚠️ <strong>Resume Analysis Unavailable</strong><br>
+                Unable to extract text from the resume file. The file may be image-based, encrypted, or corrupted.
+                <br><br>
+                <strong>Possible reasons:</strong>
+                <ul style="margin-top: 10px; margin-left: 20px;">
+                    <li>PDF is scanned image (not text-based)</li>
+                    <li>PDF is password-protected</li>
+                    <li>File format is not supported</li>
+                    <li>File is corrupted</li>
+                </ul>
+            </div>
+        {% endif %}
+
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <a href="{{ application.resume_url }}" target="_blank" class="btn btn-primary">
+                📄 View Full Resume
+            </a>
+            <a href="/hr/dashboard" class="btn btn-secondary">
+                ← Back to Dashboard
+            </a>
+            <a href="/hr/delete/{{ application.id }}" class="btn btn-success" 
+               onclick="return confirm('Are you sure you want to delete this application?')">
+                🗑️ Delete Application
+            </a>
+        </div>
+    </div>
+</body>
+</html>

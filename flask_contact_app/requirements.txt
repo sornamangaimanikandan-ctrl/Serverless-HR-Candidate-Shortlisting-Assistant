@@ -1,0 +1,8 @@
+flask
+flask-sqlalchemy
+werkzeug
+python-dotenv
+cloudinary
+twilio
+requests
+PyPDF2
